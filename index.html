@@ -96,13 +96,44 @@
       display: block;
     }
 
-.nav-links {
+    /* The nav is a popover so it doubles as the mobile menu (open/close,
+       Escape and focus handling come free). These reset the browser's
+       popover styles so it sits inline in the header on wider screens. */
+    .nav-links {
       display: flex;
       gap: 1.75rem;
       font-size: 0.8rem;
       font-weight: 500;
       text-transform: uppercase;
       letter-spacing: 0.14em;
+      position: static;
+      inset: auto;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: visible;
+      color: inherit;
+      background: none;
+    }
+
+    .menu-toggle,
+    .menu-close {
+      display: none;
+      background: none;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      padding: 0.5rem;
+      margin: -0.5rem;
+    }
+
+    .menu-toggle svg,
+    .menu-close svg {
+      display: block;
+      width: 24px;
+      height: 24px;
     }
 
     .nav-links a {
@@ -111,7 +142,36 @@
     }
 
     @media (max-width: 760px) {
+      .menu-toggle { display: block; }
+
       .nav-links { display: none; }
+
+      .nav-links:popover-open {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        inset: 0;
+        gap: 0;
+        padding: 1.25rem var(--gutter) 2rem;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--serif);
+        font-size: 1.6rem;
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: 0;
+      }
+
+      .nav-links a {
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .menu-close {
+        display: block;
+        align-self: flex-end;
+        margin-bottom: 1.5rem;
+      }
     }
 
     .hero {
@@ -198,8 +258,18 @@
     }
 
     .section-head {
-      padding: 3rem var(--gutter) 0;
+      margin: 0 var(--gutter);
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.25rem 2rem;
     }
+
+    .collection { padding-top: 4rem; }
+    .collection:first-child { padding-top: 3rem; }
 
     .section-head h2 {
       font-family: var(--serif);
@@ -209,15 +279,18 @@
 
     .section-head p {
       color: var(--muted);
-      margin-top: 0.5rem;
+      font-size: 0.95rem;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 3.5rem 2rem;
-      padding: 2.5rem var(--gutter) 3rem;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 3rem 1.5rem;
+      padding: 2rem var(--gutter) 0;
+      counter-reset: piece;
     }
+
+    .product { counter-increment: piece; }
 
 .product {
       display: flex;
@@ -235,7 +308,33 @@
     }
 
     .product .info {
-      padding: 1rem 0 0;
+      padding: 0.9rem 0 0;
+    }
+
+    .product h2::before {
+      content: counter(piece, decimal-leading-zero);
+      display: block;
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.75rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .product .desc a { color: var(--ink); }
+
+    .product.wide h2::before { content: none; }
+
+    /* A lone piece in a section spans the row, text beside the image */
+    @media (min-width: 800px) {
+      .product.wide {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2.5rem;
+        align-items: end;
+      }
+      .product.wide .info { padding: 0; max-width: 28rem; }
+      .product.wide .desc { font-size: 1rem; }
     }
 
     .product h2 {
@@ -255,6 +354,7 @@
     .story {
       background: var(--card);
       border-top: 1px solid var(--border);
+      margin-top: 5rem;
       scroll-margin-top: 5rem;
     }
 
@@ -297,9 +397,9 @@
     .story .signoff {
       text-align: left;
       font-family: var(--serif);
-      color: var(--muted);
       font-style: italic;
-      margin-top: 2rem;
+      color: var(--ink);
+      margin-top: 2.5rem;
       margin-bottom: 0;
     }
 
@@ -394,7 +494,13 @@
       </svg>
       <span><strong>Tashvi</strong><br>Collective</span>
     </a>
-    <nav class="nav-links">
+    <button class="menu-toggle" type="button" popovertarget="menu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+    </button>
+    <nav class="nav-links" id="menu" popover aria-label="Main" onclick="if (event.target.closest('a')) this.hidePopover()">
+      <button class="menu-close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
       <a href="#bags">Bags</a>
       <a href="#home">Bath &amp; Home</a>
       <a href="#clothing">Clothing</a>
@@ -610,7 +716,7 @@
         <p>One-of-a-kind artisanal finds, made by hand the slow way.</p>
       </div>
       <div class="grid">
-    <article class="product">
+    <article class="product wide">
       <img src="images/handicrafts.jpg" alt="Handcrafted Treasures from India" loading="lazy">
       <div class="info">
         <h2>Handcrafted Treasures from India</h2>

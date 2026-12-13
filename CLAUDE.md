@@ -1,7 +1,7 @@
 # Tashvi Collective — site guide
 
 Single-page static site for Tashvi Collective (tashvicollective on Instagram): one
-self-contained [index.html](index.html) (all CSS inline, no build step, no JS) plus an
+self-contained [index.html](index.html) (all CSS inline, no build step, no scripts) plus an
 `images/` folder. Preview via `.claude/launch.json` ("trinket-site" — `python3 -m
 http.server 4173`); don't open index.html as a file, relative image paths need the server.
 
@@ -46,6 +46,10 @@ pattern exactly:
     </article>
 ```
 
+Products are numbered automatically (01, 02…) by a CSS counter per section — no need
+to edit numbers. A section with a single product uses `class="product wide"` so it spans
+the row with the text beside the image (see Handicrafts).
+
 Current sections and their `id`s:
 
 | Section | id | Contents |
@@ -76,6 +80,11 @@ Current sections and their `id`s:
    `scroll-margin-top` offset for the fixed header automatically via `.collection`.
 
 ## Things that look like bugs but aren't
+
+- The header `<nav>` is a `popover`: on phones (≤760px) the hamburger button opens it as a
+  full-screen menu; on wider screens CSS resets the popover styles so it sits inline. The
+  only JS on the site is its one-line `onclick`, which closes the menu after a link is
+  tapped. Nav links go inside it, after the close button.
 
 - The header is transparent with white contents at the top of the page and frosts to
   90%-opacity glass on scroll — that's a CSS scroll-driven animation
